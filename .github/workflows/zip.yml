@@ -1,0 +1,19 @@
+name: Build from ZIP
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: unzip -o SusanLauncher-home.zip
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - run: ./gradlew :androidApp:assembleDebug --no-configuration-cache
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SusanLauncher-apk
+          path: androidApp/build/outputs/apk/debug/*.apk
